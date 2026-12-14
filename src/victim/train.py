@@ -1,13 +1,29 @@
 import torch
 import torch.nn as nn
 import joblib
+import argparse
 
 from src.common import VICTIMS_DIR
 from src import data as myDataset
-from src.models import ClassicalModel
+from src.models import ClassicalModel, ClassicalCNN
 
-trainLoader, testLoader, pca = myDataset.getDataLoaders()
-model = ClassicalModel()
+# Argument parsing
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--model",
+    choices=["mlp", "cnn"],
+    default="mlp",
+    help="Which type of model we are training?",
+)
+args = parser.parse_args()
+
+# Resouces
+if args.model == "mlp":
+    trainLoader, testLoader, pca = myDataset.getDataLoaders(use_pca=True)
+    model = ClassicalModel()
+elif args.model == "cnn":
+    trainLoader, testLoader, pca = myDataset.getDataLoaders(use_pca=False)
+    model = ClassicalCNN()
 lossFunc = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 epochs = 5
@@ -61,7 +77,11 @@ for epoch in range(epochs):
 VICTIMS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Saving model weights
-torch.save(model.state_dict(), VICTIMS_DIR / "victim_model.pth")
+if args.model == "mlp":
+    torch.save(model.state_dict(), VICTIMS_DIR / "victim_model_mlp.pth")
+elif args.model == "cnn":
+    torch.save(model.state_dict(), VICTIMS_DIR / "victim_model_cnn.pth")
 
-# Saving PCA
-joblib.dump(pca, VICTIMS_DIR / "pca.joblib")
+if pca is not None:
+    # Saving PCA
+    joblib.dump(pca, VICTIMS_DIR / "pca.joblib")
