@@ -1,12 +1,13 @@
 import torch
 import torch.nn as nn
 
+# konvoluční neuronové sítě, amplitude encoding https://mqt-bench.app/
 class ClassicalModel(nn.Module):
     # Initialize layers
     def __init__(self):
         super().__init__()
-        self.layer1 = nn.Linear(8, 16)
-        self.layer2 = nn.Linear(16, 4)
+        self.layer1 = nn.Linear(8, 16)  # Možná tady na předproces
+        self.layer2 = nn.Linear(16, 4)  # Nahradit kvantovou vrst. 
 
     # Describing data flow
     def forward(self, x):
