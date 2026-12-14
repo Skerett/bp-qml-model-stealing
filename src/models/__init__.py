@@ -1,3 +1,3 @@
-from src.models.classical import ClassicalModel, SurrogateModel
+from src.models.classical import ClassicalModel, SurrogateModel, ClassicalCNN
 
-__all__ = ["ClassicalModel", "SurrogateModel"]
+__all__ = ["ClassicalModel", "SurrogateModel", "ClassicalCNN"]
