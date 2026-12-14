@@ -1,14 +1,16 @@
 import torch
 import torchvision
-from torch.utils.data import TensorDataset
-from torch.utils.data import DataLoader
+from torch.utils.data import TensorDataset, DataLoader
 from torchvision import transforms
 from sklearn.decomposition import PCA
 
+from src.common import DATA_DIR
+
+
 def getDataLoaders(batch_size=64):
     # MNIST dataset download
-    allTrainData = torchvision.datasets.MNIST(root="./data", train=True, transform=transforms.ToTensor(), download=True)
-    allTestData = torchvision.datasets.MNIST(root="./data", train=False, transform=transforms.ToTensor(), download=True)
+    allTrainData = torchvision.datasets.MNIST(root=DATA_DIR, train=True, transform=transforms.ToTensor(), download=True)
+    allTestData = torchvision.datasets.MNIST(root=DATA_DIR, train=False, transform=transforms.ToTensor(), download=True)
 
     # Filtering only numbers 0, 1, 2, 3 (MNIST-4)
     trainIndex = torch.where(allTrainData.targets < 4)[0]
@@ -46,6 +48,7 @@ def getDataLoaders(batch_size=64):
     testLoader = DataLoader(testDataset, batch_size, shuffle=False)
 
     return trainLoader, testLoader, pca
+
 
 if __name__ == "__main__":
     trainLoader, testLoader, pca = getDataLoaders()

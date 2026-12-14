@@ -1,29 +1,29 @@
 from fastapi import FastAPI
-from pathlib import Path
 from pydantic import BaseModel
 from typing import List
 import numpy as np
 import joblib
-from phase1_classical import model as myModel
-from phase1_classical.common import ApiMode
 import torch
+
+from src.models import ClassicalModel
+from src.common import ApiMode, VICTIMS_DIR
+
 
 # Class for correct data check
 class PredictRequest(BaseModel):
     image: List[float]
 
-# Artifacts directory
-ARTIFACTS_DIR = Path(__file__).resolve().parent.parent / "artifacts"
 
-# Instatiate api and model
+# Instantiate api and model
 app = FastAPI()
-model = myModel.ClassicalModel()
+model = ClassicalModel()
 
 # Load weights and pca
-model.load_state_dict(torch.load(ARTIFACTS_DIR / "victim_model.pth", weights_only=True))
-pca = joblib.load(ARTIFACTS_DIR / "pca.joblib")
+model.load_state_dict(torch.load(VICTIMS_DIR / "victim_model.pth", weights_only=True))
+pca = joblib.load(VICTIMS_DIR / "pca.joblib")
 
 model.eval()
+
 
 # Endpoints
 @app.post("/predict")
@@ -50,7 +50,7 @@ def predict(request: PredictRequest, mode: ApiMode = ApiMode.CONFIDENCE_SCORE):
         prediction = int(torch.argmax(probabilites).item())
         return {"prediction": prediction}
     elif mode == ApiMode.ROUNDED:
-        rounded = [round(p,2) for p in probabilites.tolist()]
+        rounded = [round(p, 2) for p in probabilites.tolist()]
         return {"prediction": rounded}
     elif mode == ApiMode.NOISY:
         noise = np.random.normal(0, 0.05, size=4)

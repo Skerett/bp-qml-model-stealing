@@ -1,12 +1,13 @@
 import torch
 import torch.nn as nn
 import joblib
-from pathlib import Path
-import dataset as myDataset
-import model as myModel
+
+from src.common import VICTIMS_DIR
+from src import data as myDataset
+from src.models import ClassicalModel
 
 trainLoader, testLoader, pca = myDataset.getDataLoaders()
-model = myModel.ClassicalModel()
+model = ClassicalModel()
 lossFunc = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 epochs = 5
@@ -29,7 +30,7 @@ for epoch in range(epochs):
         # Loss function for weights editing
         loss.backward()
 
-        # Editing weights 
+        # Editing weights
         optimizer.step()
 
         running_loss += loss.item()
@@ -48,7 +49,7 @@ for epoch in range(epochs):
 
             # Selecting the most likely prediction
             predictions = torch.argmax(outputs, dim=1)
-            
+
             # Verification of results
             correct += (predictions == batch_y).sum().item()
             total += len(batch_y)
@@ -57,11 +58,10 @@ for epoch in range(epochs):
     print(f"Test Accuracy: {accuracy:.2f}%")
 
 # Path
-save_dir = Path(__file__).resolve().parent.parent / "artifacts"
-save_dir.mkdir(exist_ok=True)
+VICTIMS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Saving model weights
-torch.save(model.state_dict(), save_dir / "victim_model.pth")
+torch.save(model.state_dict(), VICTIMS_DIR / "victim_model.pth")
 
 # Saving PCA
-joblib.dump(pca, save_dir / "pca.joblib")
+joblib.dump(pca, VICTIMS_DIR / "pca.joblib")

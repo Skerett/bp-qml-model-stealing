@@ -3,7 +3,9 @@ import torch
 import requests
 import torch.nn as nn
 from torch.utils.data import TensorDataset, DataLoader
-from common import ApiMode
+
+from src.common import ApiMode, DATA_DIR
+from src.models import SurrogateModel
 
 # Constants
 API_URL = "http://localhost:8000/predict"
@@ -11,23 +13,8 @@ QUERY_BUDGET = 2000
 API_MODE = ApiMode.CONFIDENCE_SCORE
 trainSize = int(QUERY_BUDGET * 0.8)
 
-# Surrogate model
-class SurrogateModel(nn.Module):
-    # Initialize layers
-    def __init__(self):
-        super().__init__()
-        self.layer1 = nn.Linear(28*28, 32)
-        self.layer2 = nn.Linear(32, 4)
-
-    # Describing data flow
-    def forward(self, x):
-        x = self.layer1(x)
-        x = torch.relu(x)
-        x = self.layer2(x)
-        return x
-
 # Download input data
-inputImages = torchvision.datasets.MNIST(root="./data", train=False, download=True).data
+inputImages = torchvision.datasets.MNIST(root=DATA_DIR, train=False, download=True).data
 queryImages = inputImages[:QUERY_BUDGET]
 
 # Open session and prepare lists for stolen goods
@@ -83,7 +70,7 @@ for epoch in range(epochs):
         # Loss function for weights editing
         loss.backward()
 
-        # Editing weights 
+        # Editing weights
         optimizer.step()
 
         running_loss += loss.item()
@@ -105,7 +92,7 @@ for epoch in range(epochs):
 
             # Victim prediction
             victimPrediction = torch.argmax(batch_y, dim=1) if batch_y.dim() > 1 else batch_y
-            
+
             # Verification of results
             correct += (predictions == victimPrediction).sum().item()
             total += len(batch_y)
