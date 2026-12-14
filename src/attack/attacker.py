@@ -8,7 +8,7 @@ from src.common import ApiMode, DATA_DIR
 from src.models import SurrogateModel
 
 # Constants
-API_URL = "http://localhost:8000/predict"
+API_URL = "http://localhost:8000/predict/cnn"
 QUERY_BUDGET = 2000
 API_MODE = ApiMode.CONFIDENCE_SCORE
 trainSize = int(QUERY_BUDGET * 0.8)
