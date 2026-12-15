@@ -9,6 +9,9 @@ VICTIMS_DIR = ARTIFACTS_DIR / "victims"
 STOLEN_DATASETS_DIR = ARTIFACTS_DIR / "stolen_datasets"
 RESULTS_DIR = ARTIFACTS_DIR / "results"
 
+class AnsatzType(str, Enum):
+    REAL_AMPLITUDES = "real_amplitudes"
+    EFFICIENT_SU2 = "efficient_su2"
 
 class ApiMode(str, Enum):
     CONFIDENCE_SCORE = "confidence_score"
