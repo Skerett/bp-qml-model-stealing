@@ -5,13 +5,13 @@ import argparse
 
 from src.common import VICTIMS_DIR
 from src import data as myDataset
-from src.models import ClassicalModel, ClassicalCNN
+from src.models import ClassicalModel, ClassicalCNN, HybridMLP, HybridCNN
 
 # Argument parsing
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "--model",
-    choices=["mlp", "cnn"],
+    choices=["mlp", "cnn", "hybrid_mlp", "hybrid_cnn"],
     default="mlp",
     help="Which type of model we are training?",
 )
@@ -24,6 +24,12 @@ if args.model == "mlp":
 elif args.model == "cnn":
     trainLoader, testLoader, pca = myDataset.getDataLoaders(use_pca=False)
     model = ClassicalCNN()
+elif args.model == "hybrid_mlp":
+    trainLoader, testLoader, pca = myDataset.getDataLoaders(use_pca=True)
+    model = HybridMLP()
+elif args.model == "hybrid_cnn":
+    trainLoader, testLoader, pca = myDataset.getDataLoaders(use_pca=False)
+    model = HybridCNN()
 lossFunc = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
 epochs = 5
@@ -77,10 +83,7 @@ for epoch in range(epochs):
 VICTIMS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Saving model weights
-if args.model == "mlp":
-    torch.save(model.state_dict(), VICTIMS_DIR / "victim_model_mlp.pth")
-elif args.model == "cnn":
-    torch.save(model.state_dict(), VICTIMS_DIR / "victim_model_cnn.pth")
+torch.save(model.state_dict(), VICTIMS_DIR / f"victim_model_{args.model}.pth")
 
 if pca is not None:
     # Saving PCA
