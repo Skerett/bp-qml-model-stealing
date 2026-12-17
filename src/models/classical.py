@@ -27,6 +27,7 @@ class SurrogateModel(nn.Module):
 
     # Describing data flow
     def forward(self, x):
+        x = torch.flatten(x, start_dim=1)
         x = self.layer1(x)
         x = torch.relu(x)
         x = self.layer2(x)
