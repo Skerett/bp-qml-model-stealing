@@ -20,6 +20,27 @@ class HybridMLP(nn.Module):
         x = self.layer3(x)
         return x
 
+# Attackers HybridMLP without PCA 
+class SurrogateHybridMLP(nn.Module):
+    # Initialize layers
+    def __init__(self, ansatz: AnsatzType = AnsatzType.REAL_AMPLITUDES):
+        super().__init__()
+        self.layer1 = nn.Linear(28 * 28, 32)
+        self.layer2 = nn.Linear(32, 16)
+        self.layer3 = create_quantum_layer(ansatz=ansatz)
+        self.layer4 = nn.Linear(4, 4)
+
+    # Describing data flow
+    def forward(self, x):
+        x = torch.flatten(x, start_dim=1)
+        x = self.layer1(x)
+        x = torch.relu(x)
+        x = self.layer2(x)
+        x = torch.tanh(x)
+        x = self.layer3(x)
+        x = self.layer4(x)
+        return x
+
 # Hybrid convulation neural network
 class HybridCNN(nn.Module):
     # Initialize layers

@@ -7,8 +7,8 @@ class ClassicalModel(nn.Module):
     # Initialize layers
     def __init__(self):
         super().__init__()
-        self.layer1 = nn.Linear(8, 16)  # Možná tady na předproces
-        self.layer2 = nn.Linear(16, 4)  # Nahradit kvantovou vrst.
+        self.layer1 = nn.Linear(8, 16)
+        self.layer2 = nn.Linear(16, 4)
 
     # Describing data flow
     def forward(self, x):
@@ -17,7 +17,7 @@ class ClassicalModel(nn.Module):
         x = self.layer2(x)
         return x
 
-# Útočníkův surrogate model
+# Attackers surrogate model without PCA
 class SurrogateModel(nn.Module):
     # Initialize layers
     def __init__(self):
@@ -33,7 +33,7 @@ class SurrogateModel(nn.Module):
         x = self.layer2(x)
         return x
 
-# Konvuluční neuronová síť
+# Convulation neural network
 class ClassicalCNN(nn.Module):
     # Initialize layers
     def __init__(self):
@@ -42,6 +42,30 @@ class ClassicalCNN(nn.Module):
         self.layer2 = nn.Conv2d(in_channels=8, out_channels=16, kernel_size=3, padding=1)
         self.layer3 = nn.Linear(784, 16)
         self.layer4 = nn.Linear(16, 4)
+
+    # Describing data flow
+    def forward(self, x):
+        x = self.layer1(x)
+        x = torch.relu(x)
+        x = torch.max_pool2d(x, kernel_size=2)
+        x = self.layer2(x)
+        x = torch.relu(x)
+        x = torch.max_pool2d(x, kernel_size=2)
+        x = torch.flatten(x, start_dim=1)
+        x = self.layer3(x)
+        x = torch.relu(x)
+        x = self.layer4(x)
+        return x
+
+# Attackers CNN
+class SurrogateCNN(nn.Module):
+    # Initialize layers
+    def __init__(self):
+        super().__init__()
+        self.layer1 = nn.Conv2d(in_channels=1, out_channels=16, kernel_size=3, padding=1)
+        self.layer2 = nn.Conv2d(in_channels=16, out_channels=32, kernel_size=3, padding=1)
+        self.layer3 = nn.Linear(1568, 64)
+        self.layer4 = nn.Linear(64, 4)
 
     # Describing data flow
     def forward(self, x):
