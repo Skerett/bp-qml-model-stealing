@@ -221,3 +221,7 @@ __marimo__/
 
 # My own
 /data/
+/artifacts/stolen_datasets/
+
+# TODO: Remove after final results
+/artifacts/results/
